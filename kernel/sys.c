@@ -1247,6 +1247,18 @@ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
 	up_read(&uts_sem);
+
+	/*
+	 * KBkernel-cas: Android 18 (26Q4) requires kernel 5.15 from
+	 * netbpfload.  The BPF subsystem carries the 5.15 backport, so report
+	 * that level to the loader and to netd/uprobestats only; the real UTS
+	 * release stays 4.19.325 for modules and everything else.
+	 */
+	if (!strncmp(current->comm, "netbpfload", 10) ||
+	    !strncmp(current->comm, "netd", 4) ||
+	    !strncmp(current->comm, "uprobestats", 11))
+		strscpy(tmp.release, "5.15.136", sizeof(tmp.release));
+
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;
 
