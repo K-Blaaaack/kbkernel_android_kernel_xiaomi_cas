@@ -276,9 +276,7 @@ void ftrace_likely_update(struct ftrace_likely_data *f, int val,
 })
 
 #define WRITE_ONCE(x, val)				\
-do {							\
-	*(volatile typeof(x) *)&(x) = (val);		\
-} while (0)
+	(*(volatile typeof(x) *)&(x) = (val))
 
 #ifdef CONFIG_KASAN
 /*
