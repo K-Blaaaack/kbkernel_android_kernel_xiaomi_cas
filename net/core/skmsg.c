@@ -785,6 +785,8 @@ static void sk_psock_write_space(struct sock *sk)
 		write_space(sk);
 }
 
+static struct sk_psock *sk_psock_from_strp(struct strparser *strp);
+
 #if IS_ENABLED(CONFIG_BPF_STREAM_PARSER)
 static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
 {
@@ -809,7 +811,7 @@ static int sk_psock_strp_read_done(struct strparser *strp, int err)
 	return err;
 }
 
-static struct sk_psock *sk_psock_from_strp(struct strparser *strp)
+struct sk_psock *sk_psock_from_strp(struct strparser *strp)
 {
 	struct sk_psock_parser *parser;
 
